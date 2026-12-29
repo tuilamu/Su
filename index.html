@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập Lịch sử</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5b667a;--line:#d5dbe6;--blue:#1d5bd6;--soft:#e5edfd;--ok:#14763c;--okbg:#e3f5e9;--no:#c22f2f;--nobg:#fdeaea}
+:root.dark{--bg:#0f1624;--card:#182235;--ink:#e8edf7;--mute:#9daac2;--line:#2d3a53;--blue:#6c9bff;--soft:#203257;--ok:#5fd08a;--okbg:#143426;--no:#ff8b85;--nobg:#3d2028}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:14px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+header .sp{flex:1}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri,button.on{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.hero{border-top:8px solid var(--blue);text-align:center;padding:32px 18px}
+h1{font-size:2rem;margin:0;line-height:1.3}h2{font-size:1.1rem;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.q,.doc{white-space:pre-line}
+.doc{background:var(--bg);border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;margin-top:10px}
+.opt.sel,.tf .sel{background:var(--soft);border:2px solid var(--blue);font-weight:600;color:var(--ink)}
+.opt.ok,.tf .ok{background:var(--okbg);border:2px solid var(--ok);color:var(--ink)}
+.opt.no,.tf .no{background:var(--nobg);border:2px solid var(--no);color:var(--ink)}
+.tf{border-top:1px solid var(--line);padding:12px 0}
+.tf div{display:flex;gap:8px;margin-top:8px}.tf button{flex:1}
+.note{font-weight:600;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.grid button{padding:4px}
+.grid .done{background:var(--soft);border-color:var(--blue)}
+.grid .cur{outline:3px solid var(--blue)}
+.grid .ok{background:var(--okbg);border-color:var(--ok)}.grid .no{background:var(--nobg);border-color:var(--no)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.score{font-size:3rem;font-weight:700;color:var(--blue)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Trắc nghiệm: [số câu, nội dung, A, B, C, D]
+const MC=[
+[1,"Mục tiêu chung của các cuộc cách mạng tư sản thế kỉ XVI- XVIII là","lật đổ chế độ phong kiến, thực dân cùng tàn tích của nó.","lật đổ chế độ phong kiến, cổ đại cùng tàn tích của nó.","tạo điều kiện cho sự phát triển của chế độ phong kiến.","mở đường cho sự phát triển của chủ nghĩa xã hội."],
+[2,"Đẳng cấp thứ ba trong xã hội Pháp trước cách mạng gồm những lực lượng nào?","Tư sản, nông dân, bình dân thành thị.","Quý tộc, nông dân, tăng lữ, thợ thủ công.","Tăng lữ, quý tộc và tư sản, nông dân.","Vua, quan lại, tăng lữ, bình dân thành thị"],
+[3,"Sau cuộc chiến tranh Mỹ - Tây Ban Nha (1898), Phi-lip-pin trở thành thuộc địa của","Mỹ.","Tây Ban Nha.","Bồ Đào Nha.","Pháp."],
+[4,"Sự phát triển của nền kinh tế đã làm biến đổi xã hội Tây Âu và Bắc Mỹ, xuất hiện các giai cấp, tầng lớp mới đại diện cho phương thức sản xuất","tư bản chủ nghĩa.","phong kiến.","xã hội chủ nghĩa.","chiếm hữu nô lệ."],
+[5,"Một trong những nhiệm vụ của các cuộc cách mạng tư sản thế kỉ XVII - XVIII là","đưa giai cấp công nhân lên nắm quyền.","xóa bỏ triệt để mâu thuẫn trong xã hội.","xác lập sự thống trị của chủ nghĩa thực dân.","xóa bỏ tình trạng phong kiến cát cứ."],
+[6,"Lãnh đạo các cuộc cách mạng tư sản từ thế kỉ XVII đến thế kỉ XVIII không bao gồm lực lượng nào sau đây?","tư sản.","quý tộc mới.","chủ nô.","công nhân."],
+[7,"Nội dung nào sau đây là tiền đề về kinh tế dẫn đến sự bùng nổ và thắng lợi của các cuộc cách mạng tư sản thế kỉ XVII - XVIII?","Quan hệ sản xuất tư bản chủ nghĩa thay thế hoàn toàn quan hệ phong kiến.","Triết học Ánh sáng ra đời, thức tỉnh, dọn đường cho quần chúng đấu tranh.","Giai cấp tư sản và đồng minh có thế lực rất lớn cả về kinh tế và chính trị.","Kinh tế tư bản chủ nghĩa ra đời và phát triển trong lòng chế độ phong kiến."],
+[8,"Cuộc Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ (cuối thế kỷ XVIII) và cuộc cách mạng tư sản Anh (thế kỷ XVII) có điểm giống nhau nào sau đây?","Chống thực dân Anh, giành độc lập dân tộc.","Mở đường cho chủ nghĩa tư bản phát triển.","Có sự lãnh đạo của tầng lớp quý tộc mới.","Diễn ra dưới hình thức một cuộc nội chiến."],
+[9,"“ Lật đổ chế độ phong kiến đứng đầu là vua Lu - I XVI, thiết lập nền thống trị của giai cấp tư sản” là mục tiêu của cách mạng tư sản nào sau đây?","Đấu tranh thống nhất nước Đức","Cách mạng tư sản Pháp","Cách mạng tư sản Anh.","Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ."],
+[10,"Nước nào được mệnh danh là “đế quốc cho vay nặng lãi”?","Anh.","Pháp.","Mỹ.","Đức."],
+[11,"Sự phát triển của chủ nghĩa tư bản diễn ra theo trình tự nào sau đây?","CNTB tự do cạnh tranh => CNTB độc quyền => CNTB hiện đại.","CNTB tự do cạnh tranh => CNTB hiện đại => CNTB độc quyền.","CNTB độc quyền => CNTB hiện đại => CNTB tự do cạnh tranh.","CNTB hiện đại => CNTB độc quyền => CNTB tự do cạnh tranh."],
+[12,"“Chủ nghĩa tư bản hiện đại” là thuật ngữ để chỉ chủ nghĩa tư bản sau khi:","Hoàn thành xâm lược các nước thuộc địa.","Hoàn thành các cuộc cách mạng tư sản.","Chiến tranh thế giới thứ hai kết thúc (1945).","Xuất hiện các tổ chức độc quyền."],
+[13,"Sự kiện đánh dấu sự mở rộng của cuộc cách mạng tư sản bên ngoài châu Âu là","Cách mạng tư sản Anh.","Cách mạng tư sản Pháp.","Cách mạng tư sản Hà Lan.","Chiến tranh giành độc lập ở Bắc Mĩ."],
+[14,"Một trong những đặc điểm cơ bản của chủ nghĩa tư bản hiện đại là","bước đầu xuất khẩu tư bản.","xuất hiện độc quyền nhà nước.","bước đầu xâm lược thuộc địa.","xuất hiện tư bản tài chính."],
+[15,"Sự xác lập của chủ nghĩa tư bản ở châu Âu và Bắc Mĩ thế kỉ XVII – XIX có điểm chung là","thiết lập chế độ quân chủ lập hiến.","thiết lập chế độ cộng hòa.","lật đổ chế độ thực dân.","do giai cấp tư sản lãnh đạo."],
+[16,"Các nước tư bản hiện đại tiêu biểu là","Mĩ, Anh, Trung Quốc.","Mĩ, Nhật, Cu Ba.","Mĩ, Nhật, Đức.","Mĩ, Nhật, Trung Quốc."],
+[17,"Sự khác biệt giữa chủ nghĩa tư bản tự do cạnh tranh và chủ nghĩa tư bản độc quyền xuất phát từ","sự phát triển kinh tế và công nghiệp.","Sự cạnh tranh và chiến lược kinh doanh.","Sự bất ổn định, phân hóa giàu nghèo.","Sự tập trung tài sản và quyền lực."],
+[18,"Từ đầu thế kỉ XIX, để đáp ứng nhu cầu ngày càng cao về nguyên liệu và nhân công, các nước tư bản phương Tây đã tăng cường","hợp tác và mở rộng đầu tư.","thu hút vốn đầu tư bên ngoài.","xâm lược và mở rộng thuộc địa.","đổi mới hình thức kinh doanh."],
+[19,"Sau Cách mạng tháng Hai năm 1917, chính quyền cách mạng của quần chúng nhân dân được thiết lập ở nước Nga được gọi là","Chính phủ tư sản lâm thời của giai cấp tư sản.","Chính phủ dân tộc dân chủ của giai cấp tư sản.","Xô viết đại biểu công nhân, nông dân và binh lính.","Xô viết đại biểu công nhân, tiểu tư sản và binh lính."],
+[20,"Ngay sau khi thành lập, chính quyền Xô viết ở Nga do Lê-nin đứng đầu đã có chủ trương nào sau đây?","Ban hành “Sắc lệnh hoà bình” và “Sắc lệnh ruộng đất”.","Giúp đỡ các nước xã hội chủ nghĩa xây dựng đất nước.","Tiến hành công cuộc “cải tổ” toàn diện đất nước.","lãnh đạo nhân dân lật đổ chế độ Nga hoàng."],
+[22,"Cách mạng tháng Mười Nga năm 1917 đã","lật đổ được Chính phủ tư sản lâm thời.","lật đổ được chế độ quân chủ chuyên chế.","đưa nước Nga ra khỏi cuộc Chiến tranh thế giới.","giải phóng các dân tộc khỏi chế độ tư bản chủ nghĩa."],
+[23,"Năm 1922, Đại hội lần thứ nhất các Xô viết toàn Liên bang đã thông qua","Tuyên ngôn thành lập Cộng hòa xã hội chủ nghĩa Xô viết.","Hiến pháp đầu tiên của Cộng hòa xã hội chủ nghĩa Xô viết.","Cương lĩnh xây dựng đất nước tiến lên chủ nghĩa xã hội.","Báo cáo chính trị và báo cáo sửa đổi điều lệ Đảng Cộng sản."],
+[24,"Một trong những tư tưởng chỉ đạo của Lê-nin trong việc thành lập Liên bang Cộng hòa xã hội chủ nghĩa Xô viết năm 1922 là","sự bình đẳng về mọi mặt.","phân biệt về tôn giáo.","đồng hóa về văn hóa.","phân biệt về chủng tộc."],
+[25,"Đối với Liên Xô, sự ra đời của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết không có ý nghĩa nào sau đây?","Thể hiện sức mạnh đoàn kết, giúp đỡ nhau giữa các dân tộc Xô viết.","Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.","Tăng cường vị thế của Nhà nước Liên Xô trên trường quốc tế.","Tạo tiền đề cho sự ra đời của hệ thống xã hội chủ nghĩa trên thế giới."],
+[26,"Nội dung nào sau đây phản ánh đúng sự ra đời của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết năm 1922?","Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.","Phù hợp với xu thế phát triển chung của thế giới lúc bấy giờ.","Đáp ứng được nhiệm vụ cấp bách trong đấu tranh chống ngoại xâm.","Chưa phù hợp với nguyện vọng các dân tộc trên đất nước Xô viết."],
+[27,"Quốc gia nào sau đây ở châu Á chọn con đường phát triển lên Chủ nghĩa xã hội?","Triều Tiên.","Nhật Bản.","Thái Lan.","Malaixia."],
+[28,"Một trong những biến đổi ở khu vực ĐNÁ sau chiến tranh thế giới thứ hai?","Cắt đứt mối quan hệ với các nước phương Tây.","Trở thành nước độc lập, cùng chế độ chính trị.","Đã xóa sạch tàn dư của thực dân phương Tây.","Lần lượt trở thành các quốc gia độc lập, tự chủ."],
+[29,"Một trong những nước đầu tiên giành độc lập ở Đông Nam Á sau CTTG2?","Lào","Campuchia","Singapo","Thái Lan"],
+[30,"“Chúng lập ra ba chế độ khác nhau ở Trung, Nam, Bắc để ngăn cản việc thống nhất nước nhà của ta, để ngăn cản dân tộc ta đoàn kết”\n(Hồ Chí Minh toàn tập, tập 4, NXB Chính trị Quốc gia Sự thật, Hà Nội, 2011, trang 2,3)\nĐoạn tư liệu trên phản ánh chính sách cai trị của thực dân Pháp ở Việt Nam trên lĩnh vực nào?","Văn hóa","Tôn giáo","Kinh tế","Chính trị"]
+];
+const MCKEY="AAAADDDBBBACDBDCDCCAAAADAADAD";
+const TF=[
+{d:`Tư liệu 1: “Tất cả mọi người sinh ra có quyền bình đẳng. Tạo hóa cho họ những quyền không ai có thể xâm phạm được; trong những quyền ấy, có quyền được sống, quyền tự do và quyền mưu cầu hạnh phúc”.
+(Tuyên ngôn Độc lập (Mĩ, năm 1776)
+Tư liệu 2:
+“Điều 1. Con người sinh ra đều có quyền tự do và bình đẳng. Những sự phân biệt xã hội chỉ có thể dựa trên lợi ích chung.
+Điều 17. Quyền tư hữu là quyền bất khả xâm phạm và thiêng liêng không ai có thể tước bỏ”
+(Tuyên ngôn Nhân quyền và Dân quyền (Pháp, năm 1789))`,k:"DDSD",s:[
+"Bản Tuyên ngôn Nhân quyền và Dân quyền ra đời từ cuộc cách mạng tư sản Pháp cuối thế kỉ XVIII.",
+"Điểm chung của Tuyên ngôn Độc lập của nước Mĩ và Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp là đề cao quyền con người và quyền công dân.",
+"Bản Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp năm 1789 không đề cao quyền tư hữu cá nhân vì đó là biểu hiện cho sự phân biệt giàu – nghèo trong xã hội.",
+"Trong Tuyên ngôn độc lập của nước Việt Nam dân chủ cộng hòa (2/9/1945), chủ tịch Hồ Chí Minh đã trích dẫn những câu nói nổi tiếng trong bản tuyên ngôn Độc lập của nước Mĩ và Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp."]},
+{d:`“Sự ra đời của Liên bang Xô viết là một sự kiện quan trọng. Sức mạnh của Nhà nước Xô viết được củng cố và tăng cường. Đồng thời, đó là thắng lợi của chính sách dân tộc theo chủ nghĩa Lê-nin, của tình hữu nghị anh em giữa các dân tộc trong quốc gia công nông đầu tiên trên thế giới. Lần đầu tiên trong lịch sử, loài người tiến bộ đã được thấy một con đường giải phóng đúng đắn vấn đề dân tộc, đó là thủ tiêu mọi bất bình đẳng dân tộc và xây dựng một cộng đồng anh em giữa các dân tộc”.
+(Nguyễn Anh Thái chủ biên, Lịch sử thế giới hiện đại, Nxb Giáo dục, Hà Nội, 2006, tr 46 – 47)`,k:"DDDS",s:[
+"Sự ra đời của Liên bang Xô Viết đã chứng minh học thuyết Mác – Lê nin là đúng đắn, khoa học.",
+"Sự ra đời của Liên bang Xô Viết đã đánh dấu chế độ xã hội chủ nghĩa được xác lập trên toàn lãnh thổ Liên Xô rộng lớn.",
+"Liên bang Xô Viết ra đời đã xác lập mô hình nhà nước kiểu mới đối lập với mô hình nhà nước tư bản chủ nghĩa.",
+"Liên bang Xô Viết được thành lập dựa trên cơ sở hợp tác xây dựng thành công chủ nghĩa xã hội."]},
+{d:`“Mỗi trẻ em sinh ra ở Cu – ba, khi lên 5 tuổi, đều có quyền bắt đầu những năm tháng đi học hoàn toàn miễn phí. Học xong mẫu giáo, các em sẽ được chuyển sang học tại một trường tiểu học. Phổ cập giáo dục áp dụng với mọi trẻ em từ 6 tuổi tới hết cấp hai cơ bản (thường là 15 tuổi). Giáo dục, gồm cả giáo dục đại học đều miễn phí với mọi công dân Cu – ba, không phân biệt giàu nghèo hay thành phần xã hội. Ngày nay, chế độ giáo dục bắt buộc ở Cu – ba là từ mẫu giáo đến lớp 9…. Cu – ba đứng số 1 thế giới về tỉ lệ đầu tư ngân sách cho giáo dục, chiếm tới 13% GDP. Với số lượng đi kèm chất lượng đào tạo hiện nay, UNESCO xếp Cu – ba là nước có hệ thống giáo dục tốt nhất khu vực Mĩ Latinh, bất chấp việc Cu – ba là một trong những quốc gia kém phát triển nhất khu vực”.
+(Theo Tạp chí Mặt trận, Cu – ba và hệ thống phúc lợi xã hội thuộc top đầu thế giới, phát hành ngày 10/8/2018)`,k:"DDSD",s:[
+"Hệ thống giáo dục miễn phí luôn là ưu tiên hàng đầu của Cu – ba, thể hiện tính ưu việt của chủ nghĩa xã hội.",
+"Cu – ba thực hiện chính sách giáo dục bắt buộc đối với mọi trẻ em đến hết cấp hai cơ bản.",
+"Do có nền kinh tế phát triển hàng đầu khu vực Mĩ Latinh nên Cu – ba có điều kiện tốt nhất đầu tư cho giáo dục.",
+"Giáo dục Cu – ba được cộng đồng quốc tế đánh giá cao về chất lượng đào tạo."]},
+{d:`“Từ năm 1892, Ra – ma V tiến hành cuộc cải cách hành chính. Sau khi cử nhiều đoàn đi nghiên cứu thể chế của một số nước châu Âu, giai cấp thống trị Xiêm coi mô hình nhà nước quân chủ lập hiến của đế quốc Đức là phù hợp với tình hình Xiêm. Vua vẫn là người có quyền lực tối cao trong toàn quốc. Bên cạnh vua có Hội đồng nhà nước đóng vai trò cơ quan tư vấn, khởi thảo luật pháp. Bộ máy hành pháp của triều đình được thay thế bằng Hội đồng Chính phủ gồm 12 bộ trưởng”
+(Vũ Dương Ninh, Lịch sử Vương quốc Thái Lan, NXB Giáo dục, 1994, tr.92)`,k:"SSDD",s:[
+"Đoạn trích cung cấp thông tin về cải cách của vua Ra – ma V trên tất cả mọi lĩnh vực.",
+"Cuộc cải cách của vua Ra – ma V bắt đầu được tiến hành từ năm 1892.",
+"Thể chế nhà nước quân chủ lập hiến mà Xiêm xây dựng từ cuộc cải cách của vua Ra – ma V là học tập theo mô hình của phương Tây.",
+"Với cải cách của vua Ra- ma V, Hội đồng nhà nước đóng vai trò lập pháp, còn Hội đồng Chính phủ đóng vai trò hành pháp."]}
+];
+
+const KEY='onTapLichSu_v1', L="ABCD";
+const fresh=()=>({mc:{},tf:{},order:MC.map((_,i)=>i),part:'mc',i:0,time:0,done:false,view:'home'});
+let S=fresh(), instant=false, dark=false, ask='';
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.S){S=Object.assign(fresh(),x.S);instant=x.instant;dark=x.dark}}catch(e){}
+S.view='home';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,instant,dark}))}catch(e){}};
+const clock=()=>[S.time/60|0,S.time%60].map(n=>String(n).padStart(2,'0')).join(':');
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const tfGet=(q,j)=>S.tf[q+'-'+j];
+const len=()=>S.part=='mc'?MC.length:TF.length;
+const idAt=i=>S.part=='mc'?S.order[i]:i;
+const answered=(p,q)=>p=='mc'?S.mc[q]!=null:TF[q].s.every((_,j)=>tfGet(q,j));
+const right=(p,q)=>p=='mc'?S.mc[q]==MCKEY[q]:TF[q].s.every((_,j)=>tfGet(q,j)==TF[q].k[j]);
+const allN=()=>MC.filter((_,q)=>answered('mc',q)).length+TF.filter((_,q)=>answered('tf',q)).length;
+function stats(){
+  const r={c:0,w:0,n:0,mc:0,tf:0};
+  MC.forEach((_,q)=>{const a=S.mc[q];if(!a)r.n++;else if(a==MCKEY[q]){r.c++;r.mc++}else r.w++});
+  TF.forEach((t,q)=>t.s.forEach((_,j)=>{const a=tfGet(q,j);if(!a)r.n++;else if(a==t.k[j]){r.c++;r.tf++}else r.w++}));
+  return r;
+}
+function home(){
+  const started=S.time||Object.keys(S.mc).length||Object.keys(S.tf).length;
+  return `<div class="card hero"><h1>ÔN TẬP LỊCH SỬ</h1><p>Bộ đề trắc nghiệm và đúng sai</p><p><b>${MC.length+TF.length} câu hỏi</b><br>${MC.length} câu trắc nghiệm và ${TF.length} câu đúng sai (16 ý)</p>
+  <div class="row">${btn('start:mc','Bắt đầu phần trắc nghiệm','pri')}${btn('start:tf','Bắt đầu phần đúng sai','pri')}</div>
+  ${started?`<div class="row">${S.done?btn('result','Xem kết quả'):btn('resume','Tiếp tục bài đang làm')}${reset()}</div>`:''}</div>`;
+}
+const reset=()=>btn('reset',ask=='reset'?'Nhấn lần nữa để xóa bài làm':'Làm lại bài');
+function mcView(q){
+  const m=MC[q],a=S.mc[q],show=S.done||(instant&&a);
+  return `<h2>Câu ${m[0]}</h2><div class="q">${m[1]}</div>`+[0,1,2,3].map(j=>{
+    const l=L[j];let c=a==l?'sel':'';
+    if(show)c=l==MCKEY[q]?'ok':a==l?'no':'';
+    return btn('mc:'+l,`<b>${l}.</b> ${m[j+2]}`,'opt '+c,`aria-pressed="${a==l}" ${S.done?'disabled':''}`)}).join('')+
+    (show?`<div class="note">${a==MCKEY[q]?'✓ Đúng':(a?'✗ Sai':'Chưa làm')+'. Đáp án đúng: '+MCKEY[q]}</div>`:'');
+}
+function tfView(q){
+  const t=TF[q];
+  return `<h2>Câu ${q+1}: Đọc đoạn tư liệu sau đây</h2><div class="doc">${t.d}</div>`+t.s.map((s,j)=>{
+    const a=tfGet(q,j),k=t.k[j],show=S.done||(instant&&a);
+    return `<div class="tf"><b>${L[j].toLowerCase()})</b> ${s}<div>${['D','S'].map(v=>{
+      let c=a==v?'sel':'';if(show)c=v==k?'ok':a==v?'no':'';
+      return btn(`tf:${j}:${v}`,v=='D'?'ĐÚNG':'SAI',c,`aria-pressed="${a==v}" ${S.done?'disabled':''}`)}).join('')}</div>
+    ${show?`<div class="note">${a==k?'✓ Đúng':(a?'✗ Sai':'Chưa làm')+'. Đáp án: '+(k=='D'?'ĐÚNG':'SAI')}</div>`:''}</div>`}).join('');
+}
+function quiz(){
+  const p=S.part,q=idAt(S.i),n=allN(),total=MC.length+TF.length;
+  return `<div>Đã trả lời <b>${n}/${total}</b> câu (${Math.round(n/total*100)}%)</div><div class="bar"><i style="width:${n/total*100}%"></i></div>
+  <header>${btn('part:mc','Trắc nghiệm',p=='mc'?'on':'')}${btn('part:tf','Đúng sai',p=='tf'?'on':'')}<span class="sp"></span>${btn('instant','Hiện đáp án ngay: '+(instant?'Bật':'Tắt'))}${p=='mc'?btn('shuffle','Xáo trộn câu'):''}</header>
+  <div class="card">${p=='mc'?mcView(q):tfView(q)}</div>
+  <header>${btn('go:'+(S.i-1),'Câu trước','',S.i?'':'disabled')}<span class="sp"></span>${btn('go:'+(S.i+1),'Câu tiếp theo','pri',S.i<len()-1?'':'disabled')}</header>
+  <div class="card"><h2>Danh sách câu (tô màu là đã làm)</h2><div class="grid">${Array.from({length:len()},(_,i)=>{
+    const id=idAt(i);let c=answered(p,id)?'done':'';if(S.done)c=right(p,id)?'ok':answered(p,id)?'no':'';
+    return btn('go:'+i,p=='mc'?MC[id][0]:id+1,c+(i==S.i?' cur':''))}).join('')}</div></div>
+  <div class="row">${S.done?btn('result','Xem kết quả','pri'):btn('submit',ask=='submit'?`Còn ${total-n} câu chưa xong. Nhấn lần nữa để nộp`:'Nộp bài','pri')}${reset()}</div>`;
+}
+function result(){
+  const r=stats(),total=MC.length+TF.length,raw=r.mc+r.tf*.25,f=x=>(+x.toFixed(2)).toLocaleString('vi-VN');
+  const rows=(p,q,name,detail)=>`<tr><td>${btn(`see:${p}:${q}`,name)}</td><td>${detail}</td></tr>`;
+  return `<div class="card hero"><h2>Kết quả</h2><div class="score">${f(raw/33*30)}/30</div><p>Quy đổi từ ${f(raw)}/33 điểm<br>Trắc nghiệm: ${r.mc}/29 điểm, đúng sai: ${f(r.tf*.25)}/4 điểm</p>
+  <p>Đúng: <b>${r.c}</b>, sai: <b>${r.w}</b>, chưa làm: <b>${r.n}</b><br><small>(tính theo 29 câu trắc nghiệm và 16 ý đúng sai)</small></p>
+  <p>Hoàn thành ${Math.round((45-r.n)/45*100)}%, thời gian ${clock()}</p><div class="row">${btn('see:mc:0','Xem lại bài','pri')}${reset()}</div></div>
+  <div class="card wrap"><table><tr><th>Câu (nhấn để xem)</th><th>Kết quả</th></tr>${MC.map((m,q)=>{const a=S.mc[q];return rows('mc',q,'Câu '+m[0],!a?'Chưa làm, đáp án '+MCKEY[q]:a==MCKEY[q]?'✓ Đúng ('+a+')':`✗ Chọn ${a}, đúng là ${MCKEY[q]}`)}).join('')}
+  ${TF.map((t,q)=>rows('tf',q,'Đúng sai '+(q+1),t.s.map((_,j)=>{const a=tfGet(q,j),k=t.k[j]=='D'?'Đúng':'Sai';return 'abcd'[j]+') '+(a==t.k[j]?'✓':(a?'✗':'chưa làm')+', đáp án '+k)}).join('<br>'))).join('')}</table></div>`;
+}
+function render(){
+  document.documentElement.classList.toggle('dark',dark);
+  app.innerHTML=`<header>${btn('home','Trang chủ')}<span class="sp"></span><span>⏱ <b id="clk">${clock()}</b></span>${btn('dark',dark?'Chế độ sáng':'Chế độ tối')}</header>`+({home,quiz,result})[S.view]();
+}
+app.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const [a,x,y]=b.dataset.a.split(':');
+  const armed=ask==a;ask='';let top=false;
+  if(a=='home'){S.view='home';top=true}
+  if(a=='dark')dark=!dark;
+  if(a=='instant')instant=!instant;
+  if(a=='start'||a=='part'){S.part=x;S.i=0;S.view='quiz';top=true}
+  if(a=='resume')S.view='quiz';
+  if(a=='go'){S.i=+x;top=true}
+  if(a=='mc')S.mc[idAt(S.i)]=x;
+  if(a=='tf')S.tf[S.i+'-'+x]=y;
+  if(a=='shuffle'){for(let i=S.order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}S.i=0}
+  if(a=='submit'){if(allN()<MC.length+TF.length&&!armed)ask=a;else{S.done=true;S.view='result';top=true}}
+  if(a=='reset'){if(!armed)ask=a;else{S=fresh();top=true}}
+  if(a=='result'){S.view='result';top=true}
+  if(a=='see'){S.part=x;S.i=x=='mc'?S.order.indexOf(+y):+y;S.view='quiz';top=true}
+  save();render();if(top)scrollTo(0,0);
+};
+setInterval(()=>{if(S.view=='quiz'&&!S.done&&!document.hidden){S.time++;clk.textContent=clock();save()}},1000);
+render();
+</script>
+</body>
+</html>
